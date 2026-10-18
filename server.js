@@ -10,14 +10,25 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SECRET = process.env.JWT_SECRET || 'change-this-secret-in-production';
+// The signing secret must be set in production. A missing or known secret would let anyone forge login tokens (even admin ones).
+let SECRET = process.env.JWT_SECRET;
+if (!SECRET || SECRET.length < 16) {
+  if (process.env.RENDER || process.env.NODE_ENV === 'production') {
+    console.error('FATAL: JWT_SECRET is missing or too short (16+ characters needed). Refusing to start.');
+    process.exit(1);
+  }
+  SECRET = crypto.randomBytes(32).toString('hex');
+  console.warn('JWT_SECRET not set - using a random secret for this run only (everyone is logged out when the server restarts).');
+}
 const USERS_FILE = path.join(__dirname, 'users.json');
 
 // Comma-separated emails that are always admins (teacher accounts), e.g. ADMIN_EMAILS=teacher@school.com
-const ADMIN_EMAILS = String(process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+// Admin (teacher) rights come ONLY from the "role" column in the users table. Emails are not verified at sign-up,
+// so granting admin by email address would let anyone register a teacher's email and take over the dashboard.
+// Make a teacher in Supabase: update users set role = 'admin' where lower(email) = lower('teacher@school.com');
+if (process.env.ADMIN_EMAILS) console.warn('ADMIN_EMAILS is no longer used and is ignored. Set the role in the users table instead.');
 function effectiveRole(u) {
   if (u && u.role === 'admin') return 'admin';
-  if (u && u.email && ADMIN_EMAILS.includes(String(u.email).toLowerCase())) return 'admin';
   return 'student';
 }
 function publicUser(u) { return { id: u.id, name: u.name, email: u.email, role: effectiveRole(u) }; }
