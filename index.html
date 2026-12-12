@@ -71,6 +71,16 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:40px 0}
 
 @media(max-width:860px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
+.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sec{display:flex;flex-direction:column;gap:10px;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px 20px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.sec:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.sec .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;background:var(--c);color:#04222f}
+.sec h3{font-size:1.15rem}
+.sec p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.sec .tag{align-self:flex-start;font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.sec .tag.on{color:var(--good);border-color:rgba(52,211,153,.5)}
+.sec .go{margin-top:auto;font-weight:800;font-size:.88rem;color:var(--c)}
+@media(max-width:860px){.sections{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -98,11 +108,12 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:40px 0}
     <div class="lb-foot"><span id="lbMe"></span><a href="leaderboard.html">View full leaderboard →</a></div>
   </section>
 
-  <div class="sechead">
-    <div><h2>Choose a drill set</h2><div class="modeinfo" id="modeInfo"></div></div>
-    <div class="seg" id="seg"><button data-mode="timed">⏱ Timed exam</button><button data-mode="flashcards">🃏 Flashcards</button><button data-mode="practice">✍️ Practice</button></div>
+  <div class="sechead"><div><h2>Choose a section</h2><div class="modeinfo">Pick where you want to study today.</div></div></div>
+  <div class="sections">
+    <a class="sec" style="--c:#5aa9ff" href="general-education.html"><div class="ic">📖</div><span class="tag">Coming soon</span><h3>General Education</h3><p>Core subjects every teacher needs to master.</p><div class="go">Open →</div></a>
+    <a class="sec" style="--c:#ffc857" href="professional-education.html"><div class="ic">🎓</div><span class="tag">Coming soon</span><h3>Professional Education</h3><p>Teaching principles, assessment, curriculum and the profession.</p><div class="go">Open →</div></a>
+    <a class="sec" style="--c:#28e0c5" href="majorship.html"><div class="ic">🔬</div><span class="tag on">General Science available</span><h3>Majorship</h3><p>Your area of specialization. Timed exams, flashcards and practice.</p><div class="go">Open →</div></a>
   </div>
-  <div class="grid" id="setGrid"></div>
 
   <div class="sechead"><div><h2>Achievements</h2><div class="modeinfo" id="badgeInfo"></div></div><a class="btn ghost sm" href="progress.html">Open dashboard →</a></div>
   <div class="badges" id="badges"></div>
@@ -190,6 +201,7 @@ function renderHero() {
 }
 
 function renderSets() {
+  if (!$('setGrid')) return;
   const m = MODES[mode];
   $('modeInfo').textContent = m.info;
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));

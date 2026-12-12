@@ -606,7 +606,7 @@ function initPractice() {
       '<label class="chk"><input type="checkbox" id="sd-o-sq"' + (s.sq ? ' checked' : '') + '><span>Shuffle question order</span></label>' +
       '<label class="chk"><input type="checkbox" id="sd-o-so"' + (s.so ? ' checked' : '') + '><span>Shuffle answer choices<small>Questions whose choices refer to each other ("All of the above", "I and II") keep their order.</small></span></label>' +
       '<label class="chk"><input type="checkbox" id="sd-o-in"' + (s.instant ? ' checked' : '') + '><span>Instant feedback after each answer<small>Shows right or wrong straight away and locks that question.</small></span></label>' +
-      '<div class="actions"><button class="sd-btn solid" type="button" id="sd-o-go">Start practice</button>' + (back ? '<button class="sd-btn" type="button" id="sd-o-back">Back</button>' : '') + '<a class="sd-btn" href="index.html#practice" style="text-decoration:none">Home</a></div></div>';
+      '<div class="actions"><button class="sd-btn solid" type="button" id="sd-o-go">Start practice</button>' + (back ? '<button class="sd-btn" type="button" id="sd-o-back">Back</button>' : '') + '<a class="sd-btn" href="general-science.html#practice" style="text-decoration:none">Back</a></div></div>';
     $('sd-o-go').onclick = function () { begin(makeState({ sq: $('sd-o-sq').checked, so: $('sd-o-so').checked, instant: $('sd-o-in').checked }), false); };
     if (back) $('sd-o-back').onclick = back;
     $('sd-o-go').focus();

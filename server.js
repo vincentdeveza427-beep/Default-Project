@@ -580,6 +580,8 @@ app.get('/api/me', auth, async (req, res) => {
 });
 
 // Save progress (exam attempt or flashcard study)
+// Set IDs: a single letter (A-F = General Science, as before) or SECTION-LETTER such as GE-A, PE-A, BIO-A.
+const SET_RE = /^(?:[A-Z]{2,4}-)?[A-Z]$/;
 const clampInt = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
 app.post('/api/activity', auth, async (req, res) => {
   try {
@@ -587,7 +589,7 @@ app.post('/api/activity', auth, async (req, res) => {
     const mode = b.mode;
     const set_letter = String(b.set || '').toUpperCase();
     const total = clampInt(b.total, 1000);
-    if (!['exam', 'flashcards'].includes(mode) || !/^[A-Z]$/.test(set_letter) || !total) {
+    if (!['exam', 'flashcards'].includes(mode) || !SET_RE.test(set_letter) || !total) {
       return res.status(400).json({ error: 'Invalid activity.' });
     }
     const day = /^\d{4}-\d{2}-\d{2}$/.test(b.day || '') ? b.day : new Date().toISOString().slice(0, 10);
@@ -622,7 +624,7 @@ app.get('/api/activity', auth, async (req, res) => {
 app.get('/api/sync/:set', auth, syncLimiter, async (req, res) => {
   try {
     const set = String(req.params.set).toUpperCase();
-    if (!/^[A-Z]$/.test(set)) return res.status(400).json({ error: 'Invalid set.' });
+    if (!SET_RE.test(set)) return res.status(400).json({ error: 'Invalid set.' });
     const row = await getFlashState(req.user.id, set);
     res.json(row ? { state: row.state, updated_at: row.updated_at } : { state: null });
   } catch (e) {
@@ -634,7 +636,7 @@ app.get('/api/sync/:set', auth, syncLimiter, async (req, res) => {
 app.put('/api/sync/:set', auth, syncLimiter, async (req, res) => {
   try {
     const set = String(req.params.set).toUpperCase();
-    if (!/^[A-Z]$/.test(set)) return res.status(400).json({ error: 'Invalid set.' });
+    if (!SET_RE.test(set)) return res.status(400).json({ error: 'Invalid set.' });
     const state = cleanFlashState((req.body || {}).state);
     if (!state) return res.status(400).json({ error: 'Invalid flashcard state.' });
     await putFlashState(req.user.id, set, state);
@@ -649,7 +651,7 @@ app.put('/api/sync/:set', auth, syncLimiter, async (req, res) => {
 app.get('/api/practice/:set', auth, syncLimiter, async (req, res) => {
   try {
     const set = String(req.params.set).toUpperCase();
-    if (!/^[A-Z]$/.test(set)) return res.status(400).json({ error: 'Invalid set.' });
+    if (!SET_RE.test(set)) return res.status(400).json({ error: 'Invalid set.' });
     const row = await getPracticeState(req.user.id, set);
     res.json(row ? { state: row.state, updated_at: row.updated_at } : { state: null });
   } catch (e) {
@@ -661,7 +663,7 @@ app.get('/api/practice/:set', auth, syncLimiter, async (req, res) => {
 app.put('/api/practice/:set', auth, syncLimiter, async (req, res) => {
   try {
     const set = String(req.params.set).toUpperCase();
-    if (!/^[A-Z]$/.test(set)) return res.status(400).json({ error: 'Invalid set.' });
+    if (!SET_RE.test(set)) return res.status(400).json({ error: 'Invalid set.' });
     const state = cleanPracticeState((req.body || {}).state);
     if (!state) return res.status(400).json({ error: 'Invalid practice state.' });
     await putPracticeState(req.user.id, set, state);
@@ -675,7 +677,7 @@ app.put('/api/practice/:set', auth, syncLimiter, async (req, res) => {
 app.delete('/api/practice/:set', auth, syncLimiter, async (req, res) => {
   try {
     const set = String(req.params.set).toUpperCase();
-    if (!/^[A-Z]$/.test(set)) return res.status(400).json({ error: 'Invalid set.' });
+    if (!SET_RE.test(set)) return res.status(400).json({ error: 'Invalid set.' });
     await deletePracticeState(req.user.id, set);
     res.json({ ok: true });
   } catch (e) {
