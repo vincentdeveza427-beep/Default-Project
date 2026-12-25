@@ -37,6 +37,7 @@
 .opt b{flex:none;width:24px;height:24px;border-radius:50%;background:#15294a;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted)}
 .ans{background:rgba(52,211,153,.1);border:1px solid var(--good);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;font-size:1.05rem;font-weight:800}
 .ans b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--good);color:#04220f;display:flex;align-items:center;justify-content:center}
+.expl{font-size:.9rem;line-height:1.55;color:var(--text);background:rgba(90,169,255,.09);border-left:3px solid var(--accent2);border-radius:8px;padding:10px 12px}
 .hint{margin-top:auto;color:var(--muted);font-size:.78rem;text-align:center}
 .bottom{margin-top:18px}
 .show{display:block;margin:0 auto;padding:13px 44px;font-size:1rem}
@@ -93,6 +94,7 @@
           <span class="tag" id="bTag"></span>
           <div class="qsmall" id="bQ"></div>
           <div class="ans"><b id="bLetter"></b><span id="bText"></span></div>
+          <div class="expl hidden" id="bExpl"></div>
           <div class="hint">How hard was it to recall?</div>
         </div>
       </div></div>
@@ -227,6 +229,7 @@
 
   // ---------- state ----------
   var Q = [], S = null, cur = -1, last = -1, flipped = false;
+  var EXPL = null;
   var sessionXp = 0, sessionRev = 0, combo = 0;
 
   function freshState(limit, stamp){
@@ -436,6 +439,9 @@
     $('fOpts').innerHTML = o;
     $('bLetter').textContent = letters[correct];
     $('bText').innerHTML = qd[1][correct];
+    var ex = EXPL && EXPL[cur];
+    $('bExpl').textContent = ex || '';
+    $('bExpl').classList.toggle('hidden', !ex);
   }
 
   function showAnswer(){
@@ -488,7 +494,10 @@
     Q = extract(html);
     if(!Q || !Q.length) throw 'parse';
     loadState();
-    return pull().then(function(){
+    var ep = fetch('explanations.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(d && Array.isArray(d[setLetter]) && d[setLetter].length === Q.length) EXPL = d[setLetter];
+    }).catch(function(){});
+    return ep.then(function(){ return pull(); }).then(function(){
       $('loading').classList.add('hidden');
       $('app').classList.remove('hidden');
       begin();
