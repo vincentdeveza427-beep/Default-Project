@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const helmet = require('helmet');
@@ -73,9 +73,9 @@ app.use(express.static(__dirname));
 // ---- rate limits (per visitor IP) ----
 const limitMsg = (text) => ({ error: text });
 const baseLimit = { standardHeaders: 'draft-7', legacyHeaders: false };
-const signupLimiter = rateLimit({ ...baseLimit, windowMs: 60 * 60 * 1000, limit: 20,
+const signupLimiter = rateLimit({ ...baseLimit, windowMs: 60 * 60 * 1000, limit: 50,
   message: limitMsg('Too many sign-ups from this network. Please try again in an hour.') });
-const loginLimiter = rateLimit({ ...baseLimit, windowMs: 15 * 60 * 1000, limit: 20, skipSuccessfulRequests: true,
+const loginLimiter = rateLimit({ ...baseLimit, windowMs: 15 * 60 * 1000, limit: 50, skipSuccessfulRequests: true,
   message: limitMsg('Too many failed log-in attempts. Please wait 15 minutes and try again.') });
 const forgotLimiter = rateLimit({ ...baseLimit, windowMs: 15 * 60 * 1000, limit: 10,
   message: limitMsg('Too many reset requests. Please wait 15 minutes and try again.') });
