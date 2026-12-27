@@ -178,3 +178,21 @@ footer{opacity:.5;}
   .question-card{padding:14px;}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none !important;}}
+
+/* sd-redesign */
+:root{--bg1:#0f1720;--card:#17222e;--card-border:#2a3949;--text:#eaf0f6;--muted:#9aabbd;--accent:#3cc8b4;--accent2:#6fb1ff}
+body{background:#0f1720 !important;text-align:left}
+body::before{display:none}
+header{max-width:860px;margin:0 auto;padding:24px 16px 0;text-align:left}
+header h1{background:none;color:var(--text)}
+header p{border-radius:8px}
+.controls{justify-content:flex-start}
+#score-banner,footer{text-align:left}
+footer{max-width:860px;margin:0 auto;padding:24px 16px}
+.btn{background:var(--accent);border-radius:8px}
+.btn.secondary{background:transparent}
+.option{align-items:center}
+.option>div:last-child{padding-top:0}
+.option:hover{transform:none}
+.q-num,.option .letter{width:32px;height:32px;border-radius:8px}
+.sd-chips{margin-left:44px}

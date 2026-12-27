@@ -110,7 +110,7 @@ function el(tag, id, cls) { var e = document.createElement(tag); if (id) e.id = 
 
 /* ---------------- sticky bar + navigator + help ---------------- */
 var bar = el('div', 'sd-bar');
-bar.innerHTML = '<button class="sd-btn solid" id="sd-nav-btn" type="button" aria-expanded="false" aria-controls="sd-nav">&#9776; Questions</button>' +
+bar.innerHTML = '<button class="sd-btn solid" id="sd-nav-btn" type="button" aria-expanded="false" aria-controls="sd-nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> Questions</button>' +
   '<div id="sd-prog"><div class="t"><span id="sd-t1"></span><span id="sd-t2"></span></div><div class="b"><i id="sd-pf"></i></div></div>' +
   (PRACTICE ? '<span class="sd-pill mode">Practice</span>' : '') + '<span class="sd-pill hidden" id="sd-sync" style="display:none"></span>' +
   '<button class="sd-btn" id="sd-help-btn" type="button" aria-label="Keyboard shortcuts">?</button>';
@@ -281,7 +281,7 @@ function enhance() {
     var fb = document.createElement('button');
     fb.type = 'button'; fb.className = 'sd-flag'; fb.title = 'Flag for review (F)';
     fb.setAttribute('aria-pressed', FLAGS[i] ? 'true' : 'false');
-    fb.innerHTML = '&#9873; <span>' + (FLAGS[i] ? 'Flagged' : 'Flag') + '</span>';
+    fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4h13l-3 4 3 4H5"/></svg> <span>' + (FLAGS[i] ? 'Flagged' : 'Flag') + '</span>';
     fb.onclick = function () { toggleFlag(i); };
     head.appendChild(fb);
     card.classList.toggle('sd-flagged', !!FLAGS[i]);
@@ -648,3 +648,5 @@ document.addEventListener('click', function (e) {                // tap outside 
 enhance();
 if (PRACTICE) initPractice();
 })();
+
+// sd-redesign

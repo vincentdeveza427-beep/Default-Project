@@ -278,7 +278,12 @@ SD.check = function (o) {
 
 /* ---------- sdIcons: swap emoji for line icons ---------- */
 (function () {
-  var I = {
+  /* sd-redesign */ var I = {
+    '📖':'M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4zM12 7v14',
+    '🎓':'M2 9l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5',
+    '🔬':'M6 21h12M10 3h4v10h-4zM12 13v3M8 17a7 7 0 0 0 11-6',
+    '✍':'M4 20l4-1L19 8l-3-3L5 16z',
+    '💬':'M4 5h16v11H9l-5 4z',
     '🚀':'M12 3c4 2 5 7 3 12H9C7 10 8 5 12 3zM9 13l-3 3v3l4-2M15 13l3 3v3l-4-2M12 18v3',
     '📝':'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
     '📚':'M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 1 16-4 .5z',
