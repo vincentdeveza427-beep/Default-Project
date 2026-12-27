@@ -172,15 +172,21 @@ html,body{height:100%}
     })
     .then(function(u){
       if(!u){ blocked('Please log in again', 'Your session has expired. Log in on the home page, then come back to this exam.'); return; }
-      user = u; init();
+      /* sd-offline */ user = u; try{ localStorage.setItem('sd_user', JSON.stringify(u)); }catch(e){} init();
     })
-    .catch(function(){ blocked('Cannot reach the server', 'Check your internet connection and reload this page. You must be online to start or resume a timed exam.'); });
+    .catch(function(){
+      // offline: let the same student resume an exam already started on this device
+      var c = null;
+      try{ c = JSON.parse(localStorage.getItem('sd_user')); }catch(e){}
+      if(c && c.id === SD.uid() && localStorage.getItem('sd_timed_' + setFile + '_' + c.id)){ user = c; init(); return; }
+      blocked('Cannot reach the server', 'Check your internet connection and reload this page. You must be online to start or resume a timed exam.'); });
 
   function init(){
     KEY = 'sd_timed_' + setFile + '_' + user.id;
     PENDING_KEY = 'sd_pending_' + user.id;
     $('who').textContent = displayName();
     flushPending();
+    window.addEventListener('online', flushPending);
     attempt = readAttempt();
     if(attempt && attempt.finished){
       $('endedMsg').textContent = 'You already finished a timed attempt for Set ' + letter + ' as ' + displayName() + '. You can start a new attempt if your teacher allows it.';
@@ -290,6 +296,7 @@ html,body{height:100%}
     attempt.finished = true; attempt.reason = reason; writeAttempt(); saveResult();
     clearInterval(timer);
     $('clock').className = 'done';
+    setTimeout(function(){ if(!navigator.onLine) $('status').textContent = 'Saved on this device. It will upload when you are online.'; }, 0);
     if(reason === 'time'){
       $('clock').textContent = '0:00:00';
       $('prog').style.transform = 'scaleX(0)';
