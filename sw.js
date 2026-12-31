@@ -1,6 +1,6 @@
 // sd-offline: network first, saved copy when there is no internet. API calls are never cached.
 var CACHE = 'sd-v1';
-var FILES = ['index.html','timed.html','flashcards.html','progress.html','leaderboard.html','profile.html',
+var FILES = ['index.html','timed.html','flashcards.html','progress.html','leaderboard.html','profile.html','goals.html','feedback.html',
   'general-education.html','professional-education.html','majorship.html','general-science.html',
   'science-drill-1.html','science-drill-2.html','science-drill-3.html','science-drill-4.html','science-drill-5.html','science-drill-6.html',
   'theme.css','drill.css','game.js','intro.js','drill-tools.js','question-fields.json','explanations.json'];

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Send feedback - Carepoint LET Drills</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+h1{font-size:1.5rem;margin:24px 0 14px}
+select.field,textarea.field{margin:6px 0}
+textarea.field{resize:vertical;min-height:120px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-size:.8rem}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:6px}
+.ok{color:var(--good);font-size:.85rem;min-height:1.2em}
+</style>
+</head>
+<body>
+<header class="nav"><div class="container in">
+  <a class="brand" href="index.html">Carepoint LET Drills</a>
+  <nav class="links"><a href="index.html">Home</a><a href="progress.html">Dashboard</a><a href="leaderboard.html">Leaderboard</a></nav>
+  <div class="right"><a class="btn ghost sm" href="index.html">&larr; Back</a></div>
+</div></header>
+<main class="container" style="max-width:640px">
+  <h1>Send feedback</h1>
+  <div class="card">
+    <p class="sub">Found a wrong answer or a bug, have a question, or an idea to improve the site? Tell your teacher here.</p>
+    <div id="fbForm" class="hidden">
+      <select class="field" id="fbCat" aria-label="Type of feedback">
+        <option value="question">Question</option>
+        <option value="bug">Bug or wrong answer</option>
+        <option value="suggestion">Suggestion</option>
+        <option value="other">Other</option>
+      </select>
+      <textarea class="field" id="fbMsg" maxlength="2000" placeholder="Write your message here. If it is about a question, include the set letter and question number." aria-label="Your message"></textarea>
+      <div class="row"><span id="fbCount">0 / 2000</span><button class="btn" id="fbSend" type="button">Send feedback</button></div>
+      <div class="err" id="fbErr" role="alert"></div>
+      <div class="ok" id="fbOk" role="status"></div>
+    </div>
+    <div id="fbLogin" class="hidden">Feedback needs an account. <a href="index.html#login">Log in</a> or <a href="index.html#signup">create one</a>.</div>
+  </div>
+</main>
+<script src="game.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $(SD.token() ? 'fbForm' : 'fbLogin').classList.remove('hidden');
+  $('fbMsg').addEventListener('input', function () { $('fbCount').textContent = $('fbMsg').value.length + ' / 2000'; });
+  $('fbSend').onclick = function () {
+    var msg = $('fbMsg').value.trim(), err = $('fbErr'), ok = $('fbOk');
+    err.textContent = ''; ok.textContent = '';
+    if (msg.length < 3) { err.textContent = 'Please write a little more (at least 3 characters).'; return; }
+    $('fbSend').disabled = true;
+    fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SD.token() },
+      body: JSON.stringify({ category: $('fbCat').value, message: msg }) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.status === 401) { err.textContent = 'Your session expired. Please log in again.'; return; }
+          if (!r.ok) { err.textContent = d.error || 'Could not send. Please try again.'; return; }
+          $('fbMsg').value = ''; $('fbCount').textContent = '0 / 2000';
+          ok.textContent = 'Thank you! Your feedback was sent.';
+        });
+      })
+      .catch(function () { err.textContent = 'Cannot reach the server. Please try again.'; })
+      .then(function () { $('fbSend').disabled = false; });
+  };
+})();
+</script>
+</body>
+</html>

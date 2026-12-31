@@ -410,7 +410,7 @@ async function sendMail(to, subject, text, html) {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: 'Science Drills', email: process.env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text, htmlContent: html })
+      body: JSON.stringify({ sender: { name: 'Carepoint LET Drills', email: process.env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text, htmlContent: html })
     });
     if (!r.ok) throw new Error('Brevo error ' + r.status + ': ' + (await r.text()));
     return;
@@ -422,7 +422,7 @@ async function sendMail(to, subject, text, html) {
         auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD }
       });
     }
-    await gmailTransport.sendMail({ from: '"Science Drills" <' + process.env.GMAIL_USER + '>', to, subject, text, html });
+    await gmailTransport.sendMail({ from: '"Carepoint LET Drills" <' + process.env.GMAIL_USER + '>', to, subject, text, html });
     return;
   }
   console.log('[DEV_MAIL_LOG] To: ' + to + '\nSubject: ' + subject + '\n' + text);
@@ -523,10 +523,10 @@ app.post('/api/forgot', forgotLimiter, async (req, res) => {
       if (existing && Date.now() - new Date(existing.created_at).getTime() < 60 * 1000) return res.json(generic); // 1 per minute
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
       await putReset(user.id, hashCode(user.id, code), new Date(Date.now() + 10 * 60 * 1000).toISOString());
-      const text = 'Your Science Drills password reset code is ' + code + '.\n\nIt expires in 10 minutes. If you did not ask for this, you can ignore this email.';
-      const html = '<p>Your Science Drills password reset code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' + code +
+      const text = 'Your Carepoint LET Drills password reset code is ' + code + '.\n\nIt expires in 10 minutes. If you did not ask for this, you can ignore this email.';
+      const html = '<p>Your Carepoint LET Drills password reset code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' + code +
                    '</p><p>It expires in 10 minutes. If you did not ask for this, you can ignore this email.</p>';
-      await sendMail(user.email, 'Your Science Drills reset code', text, html);
+      await sendMail(user.email, 'Your Carepoint LET Drills reset code', text, html);
     }
   } catch (e) {
     console.error('Forgot-password error:', e.message);
@@ -732,7 +732,7 @@ app.get('/api/admin/data', auth, requireAdmin, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`Science Drills running at http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`Carepoint LET Drills running at http://localhost:${PORT}`));
 
 process.on('uncaughtException', e => console.error('UNCAUGHT:', e));
 process.on('unhandledRejection', e => console.error('UNHANDLED REJECTION:', e));

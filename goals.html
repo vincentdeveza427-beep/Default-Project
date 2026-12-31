@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goals and level - Carepoint LET Drills</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+h1{font-size:1.5rem;margin:24px 0 14px}
+.card{margin-bottom:16px}
+.quest{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.quest:first-of-type{border-top:0}
+.quest .qt{flex:1;font-weight:600;font-size:.92rem}
+.qb{height:6px;background:#0a1830;border-radius:99px;overflow:hidden;margin-top:6px}
+.qb i{display:block;height:100%;background:var(--accent2)}
+.quest.done .qb i{background:var(--good)}
+.quest small{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<header class="nav"><div class="container in">
+  <a class="brand" href="index.html">Carepoint LET Drills</a>
+  <nav class="links"><a href="index.html">Home</a><a href="progress.html">Dashboard</a><a href="leaderboard.html">Leaderboard</a></nav>
+  <div class="right"><a class="btn ghost sm" href="index.html">&larr; Back</a></div>
+</div></header>
+<main class="container" style="max-width:640px">
+  <h1>Goals and level</h1>
+  <div id="msg" class="card">Loading...</div>
+  <div id="content" class="hidden">
+    <div class="card"><div class="player" id="player"></div></div>
+    <div class="card" id="quests"></div>
+    <div class="card hidden" id="next"></div>
+  </div>
+</main>
+<script src="game.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Math.round(n).toLocaleString(); };
+  var LOGIN = 'Goals and levels need an account. <a href="index.html#login">Log in</a> or <a href="index.html#signup">create one</a>.';
+  if (!SD.token()) { $('msg').innerHTML = LOGIN; return; }
+  SD.check().then(function (s) {
+    if (!s) { $('msg').innerHTML = SD.token() ? 'Could not load your goals. Please check your connection and try again.' : LOGIN; return; }
+    var l = s.lvl;
+    $('player').innerHTML = '<div class="avatar" style="--p:' + l.pct.toFixed(1) + '"><div><small>LEVEL</small><b>' + l.level + '</b></div></div>' +
+      '<div class="pinfo"><div class="prank">' + l.title + '</div><div class="xpbar"><i style="width:' + l.pct.toFixed(1) + '%"></i></div>' +
+      '<div class="xpmeta"><span>' + fmt(l.into) + ' / ' + fmt(l.need) + ' XP to level ' + (l.level + 1) + '</span><span>' + fmt(s.xp) + ' XP total</span></div>' +
+      '<div class="pstats"><span class="pill">' + s.streak + '<em>day streak</em></span></div></div>';
+    var done = s.quests.filter(function (q) { return q.done; }).length;
+    $('quests').innerHTML = '<h3>Daily goals (' + done + '/' + s.quests.length + ')</h3><p class="sub">Resets every day.</p>' + s.quests.map(function (q) {
+      return '<div class="quest' + (q.done ? ' done' : '') + '"><div class="qt">' + q.label + '<div class="qb"><i style="width:' + (q.ratio * 100).toFixed(0) + '%"></i></div></div><small>' +
+        Math.min(q.cur, q.goal) + (q.unit || '') + '/' + q.goal + (q.unit || '') + '</small></div>';
+    }).join('');
+    var n = s.nextUp;
+    if (n) {
+      $('next').classList.remove('hidden');
+      $('next').innerHTML = '<h3>Next badge: ' + n.name + '</h3><p class="sub">' + Math.floor(n.cur) + n.unit + ' / ' + n.goal + n.unit + '</p><div class="qb"><i style="width:' + (n.ratio * 100).toFixed(0) + '%"></i></div>';
+    }
+    $('msg').classList.add('hidden'); $('content').classList.remove('hidden');
+  });
+})();
+</script>
+</body>
+</html>
