@@ -5,40 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carepoint LET Drills</title>
 <link rel="stylesheet" href="theme.css">
+<script>
+(function(){var t;try{t=localStorage.getItem('sd_theme')}catch(e){}
+document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))})();
+</script>
 <script src="intro.js"></script>
 <style>
-.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 20px 40px}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f6f9;--surface:#fff;--surface2:#e8eef4;--line:#d3dde7;--text:#17222e;--muted:#52647a;--accent:#0f766a;--accent2:#1d5fa8;--amber:#8a5a00;--good:#0f766a;--bad:#b3232b}
+:root[data-theme=light] .btn:not(.ghost){color:#fff}
+:root[data-theme=light] .modal input{background:#fff}
 body{padding-bottom:0!important}
-.welcome{width:100%;max-width:380px;text-align:center}
-.welcome h1{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.2;margin-bottom:28px}
-.welcome .btn{width:100%;margin-bottom:12px}
-.warn{margin:8px 0 0;font-size:.88rem;line-height:1.5;color:var(--amber)}
-.sections{width:100%;max-width:860px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.sec{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:190px;padding:24px 16px;text-align:center;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);font-size:1.1rem;font-weight:800}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:28px;width:100%;max-width:940px;margin:0 auto;padding:84px 20px 40px}
+h1{font-size:clamp(1.7rem,5.5vw,2.5rem);line-height:1.2;margin:0 0 14px}
+.lead{color:var(--muted);font-size:1.05rem;max-width:46ch;margin:0 0 24px}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center}
+.actions{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.warn{margin:0;font-size:.85rem;color:var(--amber)}
+/* countdown */
+.count{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;max-width:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button,.days button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.tabs button{min-height:40px;padding:0 14px;border-radius:8px;font-weight:700;font-size:.85rem}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.big{font-size:clamp(2rem,7vw,3rem);font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.cap{margin:2px 0 14px;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:4px}
+.days button{height:28px;border-radius:5px;padding:0;font-size:.7rem}
+.days button.sun{border-color:var(--accent2)}
+.days button.exam{border-color:var(--amber);color:var(--amber);font-weight:800}
+.days button[aria-pressed=true],.days button:hover{background:var(--surface2);color:var(--text)}
+.info{margin:10px 0 0;font-size:.85rem;color:var(--muted);min-height:2.6em}
+.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sec{display:flex;flex-direction:column;gap:10px;padding:22px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px}
 .sec:hover,.sec:focus-visible{border-color:var(--c)}
-.sec span{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--c);color:#04222f}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#menuBtn{position:fixed;top:14px;right:14px;z-index:40;width:46px;height:46px;display:grid;place-items:center;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer}
-#menu{position:fixed;top:68px;right:14px;z-index:40;width:min(260px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.sec svg{color:var(--c)}
+.sec b{font-size:1.15rem}.sec p{margin:0;color:var(--muted);font-size:.9rem}
+.sec em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--muted);margin-top:auto}
+.icon{position:fixed;top:14px;z-index:40;height:46px;min-width:46px;padding:0 12px;display:grid;place-items:center;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:700 .85rem system-ui,sans-serif}
+#themeBtn{left:14px}#menuBtn{right:14px}
+#menu{position:fixed;top:68px;right:14px;z-index:40;width:min(260px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 #menu a,#menu button{display:block;width:100%;text-align:left;padding:12px 14px;background:none;border:0;border-radius:10px;color:var(--text);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
 #menu a:hover,#menu button:hover{background:var(--surface2)}
-@media(max-width:700px){.sections{grid-template-columns:1fr;max-width:380px;gap:12px}.sec{flex-direction:row;justify-content:flex-start;min-height:92px;padding:16px;text-align:left}.sec span{width:56px;height:56px;flex:none}}
+@media(max-width:700px){.split,.sections{grid-template-columns:minmax(0,1fr);gap:18px}.screen{justify-content:flex-start}}
 </style>
 </head>
 <body>
+<button class="icon" id="themeBtn" type="button"></button>
 
 <main class="screen hidden" id="welcome">
-  <div class="welcome">
-    <h1>Welcome to Carepoint LET Drills</h1>
-    <button class="btn" type="button" data-auth="signup">Create an account</button>
-    <button class="btn ghost" type="button" data-auth="login">Log in</button>
-    <button class="btn ghost" type="button" id="guestBtn">Continue without an account</button>
-    <p class="warn">Without an account, your progress isn't saved to a profile and can be lost on this device.</p>
+  <div class="split">
+    <div>
+      <h1>Your future classroom is waiting</h1>
+      <p class="lead">Welcome to Carepoint LET Drills, future teacher. Every question you practice today brings you one step closer to the license, and to the students who will call you Teacher.</p>
+      <div class="count"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" data-auth="signup">Create an account</button>
+      <button class="btn ghost" type="button" data-auth="login">Log in</button>
+      <button class="btn ghost" type="button" id="guestBtn">Continue without an account</button>
+      <p class="warn">Without an account, your progress isn't saved to a profile and can be lost on this device.</p>
+    </div>
   </div>
 </main>
 
 <div id="choose" class="hidden">
-  <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="icon" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav id="menu" class="hidden">
     <a href="goals.html">Goals and level</a>
     <a href="progress.html">Progress and achievements</a>
@@ -50,11 +81,15 @@ body{padding-bottom:0!important}
     <button type="button" id="logoutBtn" class="userOnly">Log out</button>
   </nav>
   <main class="screen">
-    <h1 class="sr">Choose a section</h1>
+    <div>
+      <h1>Keep going, future teacher</h1>
+      <p class="lead">Small, steady study sessions add up. Choose where to start today.</p>
+      <div class="count"></div>
+    </div>
     <div class="sections">
-      <a class="sec" style="--c:#5aa9ff" href="general-education.html"><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2-2-5-2-9-2v13c4 0 7 0 9 2 2-2 5-2 9-2V5c-4 0-7 0-9 2zM12 7v13"/></svg></span>General Education</a>
-      <a class="sec" style="--c:#ffc857" href="professional-education.html"><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg></span>Professional Education</a>
-      <a class="sec" style="--c:#28e0c5" href="majorship.html"><span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.400 2h11.200a1.500 1.500 0 0 0 1.400-2L14 9V3M7.500 15h9"/></svg></span>Majorship</a>
+      <a class="sec" style="--c:var(--accent2)" href="general-education.html"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2-2-5-2-9-2v13c4 0 7 0 9 2 2-2 5-2 9-2V5c-4 0-7 0-9 2zM12 7v13"/></svg><b>General Education</b><p>Core subjects every teacher needs.</p><em>Coming soon</em></a>
+      <a class="sec" style="--c:var(--amber)" href="professional-education.html"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg><b>Professional Education</b><p>Teaching principles, assessment and curriculum.</p><em>Coming soon</em></a>
+      <a class="sec" style="--c:var(--accent)" href="majorship.html"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 9V3M7.5 15h9"/></svg><b>Majorship</b><p>Your specialization: timed exams, flashcards and practice.</p><em>General Science available</em></a>
     </div>
   </main>
 </div>
@@ -79,10 +114,65 @@ body{padding-bottom:0!important}
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  var SD = window.SD || { token: function () { try { return localStorage.getItem('sd_token'); } catch (e) { return null; } } };
   var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   function isGuest() { try { return sessionStorage.getItem('sd_guest') === '1'; } catch (e) { return false; } }
 
-  /* ---------- which screen ---------- */
+  /* theme toggle */
+  var root = document.documentElement;
+  function label() { $('themeBtn').textContent = root.getAttribute('data-theme') === 'light' ? 'Dark mode' : 'Light mode'; }
+  $('themeBtn').onclick = function () {
+    var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('sd_theme', t); } catch (e) {}
+    label();
+  };
+  label();
+
+  /* interactive countdown, counted in Philippine time */
+  var EXAM = Date.UTC(2027, 2, 21), DAY = 86400000, view = 'days', drawn = null;
+  function today() { return Math.floor((Date.now() + 8 * 3600000) / DAY) * DAY; }
+  function fmt(t) { return new Date(t).toLocaleDateString('en-PH', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function build() {
+    var t = today(), left = Math.round((EXAM - t) / DAY), squares = '';
+    for (var d = t; d <= EXAM && left > 0; d += DAY) {
+      var x = new Date(d);
+      squares += '<button type="button" data-d="' + d + '" aria-label="' + fmt(d) + '" class="' + (d === EXAM ? 'exam' : x.getUTCDay() === 0 ? 'sun' : '') + '">' + x.getUTCDate() + '</button>';
+    }
+    all('.count').forEach(function (e) {
+      e.innerHTML = '<div class="tabs"><button type="button" data-v="days">Days</button><button type="button" data-v="weeks">Weeks</button><button type="button" data-v="live">Live timer</button></div>' +
+        '<div class="big"></div><p class="cap"></p><div class="days">' + squares + '</div>' +
+        '<p class="info" aria-live="polite">' + (left > 0 ? 'Tap a date to plan around it. Exam day is Sunday, March 21.' : '') + '</p>';
+    });
+    drawn = t;
+  }
+  function countdown() {
+    if (drawn !== today()) build();
+    var left = Math.round((EXAM - today()) / DAY), big, cap = 'to go until the March 2027 LEPT';
+    var ms = Math.max(0, EXAM - 8 * 3600000 - Date.now()), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (left <= 0) { big = left === 0 ? 'Today' : 'Done'; cap = left === 0 ? 'is exam day. You can do this!' : 'The March 2027 LEPT has passed'; }
+    else if (view === 'weeks') big = plural(Math.floor(left / 7), 'week') + (left % 7 ? ', ' + plural(left % 7, 'day') : '');
+    else if (view === 'live') big = Math.floor(ms / DAY) + 'd ' + two(Math.floor(ms / 3600000) % 24) + 'h ' + two(Math.floor(ms / 60000) % 60) + 'm ' + two(Math.floor(ms / 1000) % 60) + 's';
+    else big = plural(left, 'day');
+    all('.count .big').forEach(function (e) { e.textContent = big; });
+    all('.count .cap').forEach(function (e) { e.textContent = cap; });
+    all('[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === view); });
+  }
+  all('.count').forEach(function (box) {
+    box.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.v) { view = b.dataset.v; countdown(); return; }
+      var d = +b.dataset.d, after = Math.round((EXAM - d) / DAY);
+      box.querySelectorAll('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      box.querySelector('.info').textContent = fmt(d) + ': ' + (after ? plural(after, 'day') + ' left before the exam.' : 'exam day.');
+    };
+  });
+  countdown();
+  setInterval(countdown, 1000);
+  document.addEventListener('visibilitychange', countdown);
+
+  /* which screen */
   function openMenu(on) { $('menu').classList.toggle('hidden', !on); $('menuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); }
   function show(name) {
     $('welcome').classList.toggle('hidden', name !== 'welcome');
@@ -104,7 +194,7 @@ body{padding-bottom:0!important}
     location.replace('index.html');
   };
 
-  /* ---------- sign up / log in / reset (talks to server.js) ---------- */
+  /* sign up / log in / reset (talks to server.js) */
   var amode = 'signup';
   var TEXT = {
     signup: ['Create an account', 'Your progress is saved to your account.', 'Sign up'],
@@ -156,7 +246,7 @@ body{padding-bottom:0!important}
       .then(function () { $('submitBtn').disabled = false; });
   };
 
-  /* ---------- start ---------- */
+  /* start */
   function checkAccount() {
     var t = SD.token(); if (!t) return;
     fetch('/api/me', { headers: { Authorization: 'Bearer ' + t } }).then(function (r) {
