@@ -29,11 +29,18 @@ h1{font-size:clamp(1.7rem,5.5vw,2.5rem);line-height:1.2;margin:0 0 14px}
 .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .big{font-size:clamp(2rem,7vw,3rem);font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
 .cap{margin:2px 0 14px;font-weight:700}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:4px}
-.days button{height:28px;border-radius:5px;padding:0;font-size:.7rem}
-.days button.sun{border-color:var(--accent2)}
-.days button.exam{border-color:var(--amber);color:var(--amber);font-weight:800}
-.days button[aria-pressed=true],.days button:hover{background:var(--surface2);color:var(--text)}
+.toggle,.month button,.days button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px}
+.toggle{width:100%;min-height:40px;margin-top:14px;font-weight:700;font-size:.85rem}
+.month{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.month button{width:40px;height:40px;font-size:1.3rem}.month button:disabled{opacity:.3;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.days span{font-size:.75rem;color:var(--muted);font-weight:700}
+.days button{height:38px;padding:0;border-color:transparent;font-size:.9rem}
+.days button:hover,.days button[aria-pressed=true]{background:var(--surface2)}
+.days button.past{color:var(--muted);opacity:.45}
+.days button.today{border-color:var(--accent);font-weight:800}
+.days button.exam{background:var(--amber);color:var(--bg);font-weight:800}
+.days button[aria-pressed=true]{border-color:var(--accent2)}
 .info{margin:10px 0 0;font-size:.85rem;color:var(--muted);min-height:2.6em}
 .sections{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .sec{display:flex;flex-direction:column;gap:10px;padding:22px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px}
@@ -41,7 +48,7 @@ h1{font-size:clamp(1.7rem,5.5vw,2.5rem);line-height:1.2;margin:0 0 14px}
 .sec svg{color:var(--c)}
 .sec b{font-size:1.15rem}.sec p{margin:0;color:var(--muted);font-size:.9rem}
 .sec em{font-style:normal;font-size:.8rem;font-weight:700;color:var(--muted);margin-top:auto}
-.icon{position:fixed;top:14px;z-index:40;height:46px;min-width:46px;padding:0 12px;display:grid;place-items:center;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:700 .85rem system-ui,sans-serif}
+.icon{position:fixed;top:14px;z-index:40;height:46px;min-width:46px;padding:0;display:grid;place-items:center;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:700 .85rem system-ui,sans-serif}
 #themeBtn{left:14px}#menuBtn{right:14px}
 #menu{position:fixed;top:68px;right:14px;z-index:40;width:min(260px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 #menu a,#menu button{display:block;width:100%;text-align:left;padding:12px 14px;background:none;border:0;border-radius:10px;color:var(--text);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
@@ -120,7 +127,13 @@ h1{font-size:clamp(1.7rem,5.5vw,2.5rem);line-height:1.2;margin:0 0 14px}
 
   /* theme toggle */
   var root = document.documentElement;
-  function label() { $('themeBtn').textContent = root.getAttribute('data-theme') === 'light' ? 'Dark mode' : 'Light mode'; }
+  function label() {
+    var light = root.getAttribute('data-theme') === 'light';
+    var path = light ? 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z' : 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19';
+    $('themeBtn').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
+    $('themeBtn').title = light ? 'Switch to dark mode' : 'Switch to light mode';
+    $('themeBtn').setAttribute('aria-label', $('themeBtn').title);
+  }
   $('themeBtn').onclick = function () {
     var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     root.setAttribute('data-theme', t);
@@ -134,16 +147,32 @@ h1{font-size:clamp(1.7rem,5.5vw,2.5rem);line-height:1.2;margin:0 0 14px}
   function today() { return Math.floor((Date.now() + 8 * 3600000) / DAY) * DAY; }
   function fmt(t) { return new Date(t).toLocaleDateString('en-PH', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }); }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  var month = null, picked = null, open = false;
+  try { open = localStorage.getItem('sd_calendar') === 'shown'; } catch (e) {}
+  function monthIndex(t) { var x = new Date(t); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }
   function build() {
-    var t = today(), left = Math.round((EXAM - t) / DAY), squares = '';
-    for (var d = t; d <= EXAM && left > 0; d += DAY) {
-      var x = new Date(d);
-      squares += '<button type="button" data-d="' + d + '" aria-label="' + fmt(d) + '" class="' + (d === EXAM ? 'exam' : x.getUTCDay() === 0 ? 'sun' : '') + '">' + x.getUTCDate() + '</button>';
+    var t = today(), first = Math.min(monthIndex(t), monthIndex(EXAM)), last = monthIndex(EXAM);
+    if (month === null || month < first) month = first;
+    var y = Math.floor(month / 12), m = month % 12, start = Date.UTC(y, m, 1);
+    var title = new Date(start).toLocaleDateString('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+    var cells = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) { return '<span>' + d + '</span>'; }).join('');
+    for (var i = new Date(start).getUTCDay(); i > 0; i--) cells += '<span></span>';
+    for (var d = start; new Date(d).getUTCMonth() === m; d += DAY) {
+      var c = d === EXAM ? 'exam' : d === t ? 'today' : d < t ? 'past' : '';
+      cells += '<button type="button" data-d="' + d + '" class="' + c + '" aria-pressed="' + (d === picked) + '" aria-label="' + fmt(d) + '">' + new Date(d).getUTCDate() + '</button>';
+    }
+    var note = 'Tap a date to see how far it is from exam day.';
+    if (picked !== null) {
+      var n = Math.round((EXAM - picked) / DAY);
+      note = fmt(picked) + ': ' + (n > 0 ? plural(n, 'day') + ' before the exam.' : n === 0 ? 'exam day.' : 'after the exam.');
     }
     all('.count').forEach(function (e) {
       e.innerHTML = '<div class="tabs"><button type="button" data-v="days">Days</button><button type="button" data-v="weeks">Weeks</button><button type="button" data-v="live">Live timer</button></div>' +
-        '<div class="big"></div><p class="cap"></p><div class="days">' + squares + '</div>' +
-        '<p class="info" aria-live="polite">' + (left > 0 ? 'Tap a date to plan around it. Exam day is Sunday, March 21.' : '') + '</p>';
+        '<div class="big"></div><p class="cap"></p>' +
+        '<button type="button" class="toggle" data-cal aria-expanded="' + open + '">' + (open ? 'Hide calendar' : 'Show calendar') + '</button>' +
+        (open ? '<div class="month"><button type="button" data-m="-1" aria-label="Previous month"' + (month === first ? ' disabled' : '') + '>&lsaquo;</button><b>' + title + '</b>' +
+          '<button type="button" data-m="1" aria-label="Next month"' + (month === last ? ' disabled' : '') + '>&rsaquo;</button></div>' +
+          '<div class="days">' + cells + '</div><p class="info" aria-live="polite">' + note + '</p>' : '');
     });
     drawn = t;
   }
@@ -163,9 +192,15 @@ h1{font-size:clamp(1.7rem,5.5vw,2.5rem);line-height:1.2;margin:0 0 14px}
     box.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.v) { view = b.dataset.v; countdown(); return; }
-      var d = +b.dataset.d, after = Math.round((EXAM - d) / DAY);
-      box.querySelectorAll('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      box.querySelector('.info').textContent = fmt(d) + ': ' + (after ? plural(after, 'day') + ' left before the exam.' : 'exam day.');
+      var key = b.dataset.m ? '[data-m="' + b.dataset.m + '"]' : b.dataset.d ? '[data-d="' + b.dataset.d + '"]' : '[data-cal]';
+      if (b.dataset.m) month += +b.dataset.m;
+      else if (b.dataset.d) picked = +b.dataset.d;
+      else {
+        open = !open;
+        try { localStorage.setItem('sd_calendar', open ? 'shown' : 'hidden'); } catch (err) {}
+      }
+      build(); countdown();
+      var again = box.querySelector(key); if (again) again.focus();
     };
   });
   countdown();
