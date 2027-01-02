@@ -58,7 +58,7 @@ app.use(helmet({
   }
 }));
 app.use(cors());
-app.use(express.json({ limit: '50kb' }));
+app.use(express.json({ limit: '400kb' }));
 
 // Only serve the website pages. Without this, express.static(__dirname) would also expose
 // server.js, users.json (password hashes), activity.json, package.json, etc.
@@ -263,7 +263,7 @@ async function putFlashState(userId, set, state) {
 
 // Accept only the fields the flashcard scheduler uses, with sane types and sizes.
 function cleanFlashState(st) {
-  if (!st || typeof st !== 'object' || !Array.isArray(st.cards) || st.cards.length < 1 || st.cards.length > 300) return null;
+  if (!st || typeof st !== 'object' || !Array.isArray(st.cards) || st.cards.length < 1 || st.cards.length > 1000) return null;
   const num = v => typeof v === 'number' && Number.isFinite(v);
   const cards = [];
   for (const c of st.cards) {
@@ -325,7 +325,7 @@ async function deletePracticeState(userId, set) {
 // Accept only what practice mode saves: question order, answer-choice order, answers, flags, settings.
 function cleanPracticeState(st) {
   if (!st || typeof st !== 'object') return null;
-  const MAX = 300;
+  const MAX = 1000;
   const isInt = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
   const n = Array.isArray(st.order) ? st.order.length : 0;
   if (n < 1 || n > MAX || !st.order.every(v => isInt(v, MAX))) return null;

@@ -19,7 +19,8 @@ var FIELD_META = {
   E: { name: 'Earth Science', color: '#e0a36b' }, A: { name: 'Astronomy', color: '#b79cff' }
 };
 var FIELDS = null;                                      // letters per CANONICAL question, from question-fields.json
-var DISP = []; for (var d0 = 0; d0 < N; d0++) DISP.push(d0);   // displayed position -> canonical index
+var DISP = []; for (var d0 = 0; d0 < N; d0++) DISP.push(d0);
+if (window.MIX_ORDER) DISP = window.MIX_ORDER.slice();   // displayed position -> canonical index
 var FLAGS = new Array(N).fill(0);
 var LOCKED = new Array(N).fill(0);                      // practice instant feedback: question already revealed
 var activeQ = 0;
@@ -102,6 +103,8 @@ style.textContent = [
   '.sd-send label{font-size:.84rem;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer}',
   '#sd-send-msg{font-size:.84rem;color:var(--muted)}',
   '#sd-send-msg a{color:var(--accent);font-weight:700}',
+  '.sd-expl{margin-top:10px;font-size:.86rem;line-height:1.55;padding:10px 12px;border-radius:8px;background:rgba(90,169,255,.09);border-left:3px solid var(--accent2);color:var(--text)}',
+  '.sd-expl b{color:var(--accent2)}',
   '@media(max-width:560px){#sd-prog .t span:last-child{display:none}.sd-frow{grid-template-columns:96px 1fr auto}.sd-pill.mode{display:none}}'
 ].join('\n');
 document.head.appendChild(style);
@@ -267,6 +270,7 @@ function lock(i) {                                         // practice instant f
   if (ua === key) { card.classList.add('correct'); note.className = 'answer-note show right'; note.textContent = 'Correct - Answer: ' + right; }
   else { card.classList.add('wrong'); opts[ua].classList.add('reveal-wrong'); note.className = 'answer-note show wrong'; note.textContent = 'Incorrect - Correct answer: ' + right; }
   syncRadios(i);
+  refreshExpl();
 }
 function relock() {
   if (!PRACTICE || !PSTATE || !PSTATE.settings.instant || checked) return;
@@ -305,6 +309,7 @@ function enhance() {
   });
   refreshNav();
   relock();
+  refreshExpl();
 }
 
 /* wrap the page's functions (they are looked up by name at call time, so this takes effect everywhere) */
@@ -352,12 +357,36 @@ if (!PRACTICE) {
 
 /* ---------------- field tags ---------------- */
 fetch('question-fields.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-  if (d && Array.isArray(d[SET]) && d[SET].length === N) {
+  if (d && SET === 'G') d.G = [].concat(d.A, d.B, d.C, d.D, d.E, d.F);
+  if (d && Array.isArray(d[SET]) && d[SET].length >= N) {
     FIELDS = d[SET];
     for (var i = 0; i < N; i++) fillChip(i);
     if ($('sd-results')) buildResults();
   }
 }).catch(function () {});
+
+/* ---------------- explanations ("Why:" box under answered questions) ---------------- */
+var EXPL = null;                                          // explanation text per CANONICAL question
+function refreshExpl() {
+  if (!EXPL) return;
+  Array.prototype.forEach.call(cards(), function (card) {
+    var i = parseInt(card.id.slice(1), 10);
+    var text = (checked || LOCKED[i]) ? EXPL[DISP[i]] : null;
+    var box = card.querySelector('.sd-expl');
+    if (!text) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('div'); box.className = 'sd-expl';
+      var note = $('note' + i); note.parentNode.insertBefore(box, note.nextSibling);
+    }
+    box.textContent = '';
+    var b = document.createElement('b'); b.textContent = 'Why: ';
+    box.appendChild(b); box.appendChild(document.createTextNode(text));
+  });
+}
+fetch('explanations.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  if (d && Array.isArray(d[SET]) && d[SET].length === N) { EXPL = d[SET]; refreshExpl(); }
+}).catch(function () {});
+(function () { var rb = $('revealBtn'); if (rb) rb.addEventListener('click', function () { refreshExpl(); }); })();
 
 /* ---------------- review after submitting ---------------- */
 var filter = 'all';
@@ -427,6 +456,7 @@ function buildResults() {
   for (i = 0; i < N; i++) syncRadios(i);
   refreshNav();
   setFilter(keepFilter);
+  refreshExpl();
 }
 
 function sendWrong() {
@@ -600,7 +630,7 @@ function initPractice() {
     window.scrollTo(0, 0);
   }
   function settingsView(prev, back) {
-    var s = prev || { sq: false, so: false, instant: true };
+    var s = prev || { sq: SET === 'G', so: false, instant: true };
     ov.innerHTML = '<div class="sd-box"><h2>Practice mode - Set ' + SET + '</h2>' +
       '<p>Self-paced, no timer. Your progress is saved automatically' + (uid() ? ' to your account, so you can continue on any device.' : ' on this device. Log in on the home page to save it to your account.') + ' Practice does not earn XP.</p>' +
       '<label class="chk"><input type="checkbox" id="sd-o-sq"' + (s.sq ? ' checked' : '') + '><span>Shuffle question order</span></label>' +

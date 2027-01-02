@@ -201,6 +201,7 @@
       c.s = 3; c.step = 0; c.due = n + CFG.lapseSteps[0] * 60000;
       return c;
     }
+    if(c.due > td) return c;
     var ivl2 = constrain((ivl + Math.floor(delay / 4)) * CFG.hardMult, ivl);
     var out;
     if(r === 'hard'){
@@ -229,7 +230,7 @@
 
   // ---------- state ----------
   var Q = [], S = null, cur = -1, last = -1, flipped = false;
-  var EXPL = null;
+  var EXPL = null, POOL = null;
   var sessionXp = 0, sessionRev = 0, combo = 0;
 
   function freshState(limit, stamp){
@@ -354,6 +355,7 @@
     var n = now(), td = today(), learn = [], rev = [], nw = [], ahead = [], learning = 0, graduated = 0;
     for(var i = 0; i < S.cards.length; i++){
       var c = S.cards[i];
+      if(POOL && !POOL[i]){ if(c.s === 2) graduated++; continue; }
       if(c.s === 0) nw.push(i);
       else if(c.s === 1 || c.s === 3){
         learning++;
@@ -361,10 +363,10 @@
         else if(c.due <= n + CFG.learnAhead * 60000) ahead.push(i);
       } else if(c.s === 2){
         graduated++;
-        if(c.due <= td) rev.push(i);
+        if(c.due <= td || (POOL && POOL[i] === 1)) rev.push(i);
       }
     }
-    var allowed = Math.max(0, S.newLimit - S.newToday);
+    var allowed = POOL ? Q.length : Math.max(0, S.newLimit - S.newToday);
     return { learn: learn, rev: rev, nw: nw, ahead: ahead, allowed: allowed, learning: learning, graduated: graduated };
   }
   function pickNext(){
@@ -472,6 +474,7 @@
     nc.t = now();
     var learned = c0.reps === 0 && nc.s === 2;      // first time this card graduates
     S.cards[cur] = nc;
+    if(POOL && POOL[cur]) POOL[cur] = 2;
     saveState();
     var gain = 2 + (learned ? 10 : 0);
     sessionXp += gain; sessionRev++;
@@ -484,22 +487,36 @@
     render();
   }
 
+  function makePool(){
+    var want = parseInt(params.get('count'), 10);
+    if(!(want > 0)) return;
+    var td = today(), ids = [];
+    S.cards.forEach(function(c, i){ ids.push(i); });
+    for(var i = ids.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
+    POOL = {};
+    ids.slice(0, want).forEach(function(k){ POOL[k] = 1; });
+    $('newLimit').parentNode.classList.add('hidden');
+  }
+
   function begin(){
     cur = pickNext();
     resetFlip();
     render();
   }
 
-  fetch(setFile).then(function(r){ if(!r.ok) throw 'missing'; return r.text(); }).then(function(html){
-    Q = extract(html);
+  var files = setLetter === 'G' ? [1,2,3,4,5,6].map(function(n){ return 'science-drill-' + n + '.html'; }) : [setFile];
+  Promise.all(files.map(function(f){ return fetch(f).then(function(r){ if(!r.ok) throw 'missing'; return r.text(); }); })).then(function(pages){
+    Q = [].concat.apply([], pages.map(function(h){ return extract(h) || []; }));
     if(!Q || !Q.length) throw 'parse';
     loadState();
     var ep = fetch('explanations.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(d && setLetter === 'G') d.G = [].concat(d.A, d.B, d.C, d.D, d.E, d.F);
       if(d && Array.isArray(d[setLetter]) && d[setLetter].length === Q.length) EXPL = d[setLetter];
     }).catch(function(){});
     return ep.then(function(){ return pull(); }).then(function(){
       $('loading').classList.add('hidden');
       $('app').classList.remove('hidden');
+      makePool();
       begin();
     });
   }).catch(function(e){ fail(typeof e === 'string' ? e : 'missing'); });

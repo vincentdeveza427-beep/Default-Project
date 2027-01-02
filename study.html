@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study - Carepoint LET Drills</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+main{max-width:640px}
+h1{font-size:1.5rem;margin:24px 0 4px}
+.list{display:grid;gap:10px;margin:16px 0 40px}
+.list a,.list .btn{display:block;text-align:left;min-height:56px}
+.list a{padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--text);font-weight:800}
+.list a:hover,.list a:focus-visible{border-color:var(--accent)}
+.list small{display:block;color:var(--muted);font-weight:500}
+</style></head><body>
+<header class="nav"><div class="container in">
+  <a class="brand" href="index.html">Carepoint LET Drills</a>
+  <div class="right"><button class="btn ghost sm" id="back" type="button">&larr; Back</button></div>
+</div></header>
+<main class="container"><h1 id="title"></h1><p class="sub" id="step"></p><div class="list" id="list"></div></main>
+<script>
+var SCI = [1,2,3,4,5,6];
+// To add sets to GE or PE later, list their drill file numbers here.
+var SECTIONS = {
+  ge: { name: 'General Education', sets: [] },
+  pe: { name: 'Professional Education', sets: [] },
+  sci: { name: 'General Science', sets: SCI }
+};
+var MODES = { timed: 'Timed mock exam', practice: 'Practice mode', flashcards: 'Flashcard mode' };
+var sec = SECTIONS[new URLSearchParams(location.search).get('s')] || SECTIONS.sci;
+var $ = function (id) { return document.getElementById(id); };
+function item(href, title, note) { return '<a href="' + href + '">' + title + '<small>' + note + '</small></a>'; }
+function draw() {
+  var p = location.hash.slice(1).split('/'), mode = MODES[p[0]] ? p[0] : null, set = p[1], html = '';
+  $('title').textContent = sec.name;
+  if (!mode) {
+    $('step').textContent = 'Choose a mode';
+    html = item('#timed', MODES.timed, '3 hours on the clock') + item('#practice', MODES.practice, 'No timer, instant feedback') +
+           item('#flashcards', MODES.flashcards, 'Spaced repetition');
+  } else if (!sec.sets.length) {
+    $('step').textContent = 'No sets have been added yet.';
+  } else if (mode === 'flashcards' && set) {
+    var max = set === '7' ? sec.sets.length * 150 : 150;
+    $('step').textContent = 'How many flashcards?';
+    html = [10, 20, 50, 100, 150, 300].filter(function (n) { return n < max; }).concat(max).map(function (n) {
+      return item('flashcards.html?set=science-drill-' + set + '.html&count=' + n, n + ' cards', n === max ? 'All of them' : 'Picked at random');
+    }).join('');
+  } else {
+    $('step').textContent = MODES[mode] + ': choose a set';
+    var link = function (n) {
+      var f = 'science-drill-' + n + '.html';
+      return mode === 'timed' ? 'timed.html?set=' + f : mode === 'practice' ? f + '?mode=practice' : '#flashcards/' + n;
+    };
+    html = item(link(7), 'Integrated', mode === 'timed' ? '150 random questions from all sets' : 'All ' + sec.sets.length * 150 + ' questions from every set, mixed randomly') +
+      sec.sets.map(function (n) { return item(link(n), 'Set ' + String.fromCharCode(64 + n), '150 questions'); }).join('');
+  }
+  $('list').innerHTML = html;
+}
+$('back').onclick = function () {
+  if (location.hash) history.back(); else location.href = sec === SECTIONS.sci ? 'majorship.html' : 'index.html';
+};
+window.addEventListener('hashchange', draw);
+draw();
+</script></body></html>

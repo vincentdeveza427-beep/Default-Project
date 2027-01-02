@@ -159,8 +159,8 @@ html,body{height:100%}
   }
 
   if(!valid){ show('bad'); return; }
-  $('introTitle').textContent = 'Timed Exam - Set ' + letter;
-  $('setLabel').textContent = 'Set ' + letter;
+  $('introTitle').textContent = 'Timed Exam - ' + (num === 7 ? 'Integrated' : 'Set ' + letter);
+  $('setLabel').textContent = num === 7 ? 'Integrated' : 'Set ' + letter;
   document.title = 'Timed Mode - Set ' + letter;
 
   $('newBtn').onclick = function(){
